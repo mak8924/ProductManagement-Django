@@ -13,6 +13,10 @@ import '../features/dashboard/presentation/bindings/dashboard_binding.dart';
 import '../features/categories/presentation/screens/categories_screen.dart';
 import '../features/categories/presentation/bindings/category_binding.dart';
 
+import '../features/products/presentation/screens/products_screen.dart';
+import '../features/products/presentation/screens/product_details_screen.dart';
+import '../features/products/presentation/bindings/product_binding.dart';
+
 class AppPages {
   static final pages = [
     GetPage(
@@ -35,6 +39,18 @@ class AppPages {
       name: AppRoutes.categories,
       page: () => const CategoriesScreen(),
       binding: CategoryBinding(),
+      middlewares: [AuthGuardMiddleware()],
+    ),
+    GetPage(
+      name: AppRoutes.products,
+      page: () => const ProductsScreen(),
+      binding: ProductBinding(),
+      middlewares: [AuthGuardMiddleware()],
+    ),
+    GetPage(
+      name: AppRoutes.productDetails,
+      page: () => const ProductDetailsScreen(),
+      binding: ProductBinding(),
       middlewares: [AuthGuardMiddleware()],
     ),
   ];

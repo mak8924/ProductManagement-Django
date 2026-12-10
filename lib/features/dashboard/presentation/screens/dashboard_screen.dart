@@ -12,7 +12,6 @@ class DashboardScreen extends GetView<DashboardController> {
   @override
   Widget build(BuildContext context) {
     final userName = Get.find<TokenStorageService>().userName ?? '';
-
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -21,7 +20,6 @@ class DashboardScreen extends GetView<DashboardController> {
         automaticallyImplyLeading: false,
         actions: const [SettingsButton(), SizedBox(width: 8)],
       ),
-
       body: RefreshIndicator(
         onRefresh: controller.fetchDashboardSummary,
         child: SingleChildScrollView(
@@ -144,9 +142,9 @@ class DashboardScreen extends GetView<DashboardController> {
                         width: cardWidth,
                         child: _ActionCard(
                           title: 'products'.tr,
-                          subtitle: 'products_coming_soon'.tr,
+                          subtitle: 'manage_products'.tr,
                           icon: Icons.inventory_2_outlined,
-                          enabled: false,
+                          onTap: () => Get.toNamed(AppRoutes.products),
                         ),
                       ),
                     ],
@@ -292,14 +290,12 @@ class _ActionCard extends StatelessWidget {
   final String subtitle;
   final IconData icon;
   final VoidCallback? onTap;
-  final bool enabled;
 
   const _ActionCard({
     required this.title,
     required this.subtitle,
     required this.icon,
     this.onTap,
-    this.enabled = true,
   });
 
   @override
@@ -310,7 +306,7 @@ class _ActionCard extends StatelessWidget {
       color: colors.surface,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
-        onTap: enabled ? onTap : null,
+        onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
           constraints: const BoxConstraints(minHeight: 145),
@@ -322,21 +318,13 @@ class _ActionCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                icon,
-                size: 27,
-                color: enabled
-                    ? colors.secondary
-                    : colors.onSurface.withValues(alpha: 0.4),
-              ),
+              Icon(icon, size: 27, color: colors.secondary),
               const SizedBox(height: 15),
               Text(
                 title,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: enabled
-                      ? colors.onSurface
-                      : colors.onSurface.withValues(alpha: 0.45),
+                  color: colors.onSurface,
                 ),
               ),
               const SizedBox(height: 5),

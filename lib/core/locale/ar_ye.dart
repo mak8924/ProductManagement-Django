@@ -45,6 +45,11 @@ const Map<String, String> arYE = {
   'hide_password': 'إخفاء كلمة المرور',
   'login_description': 'سجّل الدخول للمتابعة إلى حسابك.',
   'no_account': 'ليس لديك حساب؟',
+  'confirm_password': 'تأكيد كلمة المرور',
+  'enter_confirm_password': 'أعد إدخال كلمة المرور',
+  'password_mismatch': 'كلمتا المرور غير متطابقتين',
+  'password_requirements':
+      'يجب أن تحتوي كلمة المرور على حرف كبير وحرف صغير ورقم.',
 
   // Dashboard
   'dashboard': 'لوحة التحكم',

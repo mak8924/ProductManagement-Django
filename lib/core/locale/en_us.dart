@@ -46,6 +46,11 @@ const Map<String, String> enUS = {
   'hide_password': 'Hide password',
   'login_description': 'Sign in to continue to your account.',
   'no_account': "Don't have an account?",
+  'confirm_password': 'Confirm Password',
+  'enter_confirm_password': 'Re-enter your password',
+  'password_mismatch': 'Passwords do not match',
+  'password_requirements':
+      'Password must contain uppercase, lowercase, and a number.',
 
   // Dashboard
   'dashboard': 'Dashboard',
