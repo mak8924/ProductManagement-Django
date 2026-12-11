@@ -127,6 +127,9 @@ class CategoriesScreen extends GetView<CategoryController> {
                 child: ListTile(
                   leading: CircleAvatar(child: Text('${index + 1}')),
                   title: Text(category.name),
+                  onTap: () {
+                    Get.toNamed(AppRoutes.products, arguments: category.id);
+                  },
                   trailing: PopupMenuButton<String>(
                     onSelected: (value) {
                       if (value == 'edit') {

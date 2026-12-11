@@ -5,28 +5,39 @@ import 'package:get/get.dart';
 class ApiErrorHandler {
   /// تحويل DioException إلى رسالة مترجمة.
   static String handleError(DioException error) {
-    // إذا أعاد الخادم رسالة خطأ بصيغة ProblemDetails.
-    final responseData = error.response?.data;
+    // معالجة أخطاء HTTP باستخدام رسائل مترجمة.
+    if (error.type == DioExceptionType.badResponse) {
+      final statusCode = error.response?.statusCode;
 
-    if (responseData is Map<String, dynamic>) {
-      final detail = responseData['detail'];
-      final title = responseData['title'];
-      final message = responseData['message'];
+      switch (statusCode) {
+        case 400:
+        case 422:
+          return 'bad_request_error'.tr;
 
-      if (detail is String && detail.isNotEmpty) {
-        return detail;
-      }
+        case 401:
+          return 'unauthorized_error'.tr;
 
-      if (message is String && message.isNotEmpty) {
-        return message;
-      }
+        case 403:
+          return 'forbidden_error'.tr;
 
-      if (title is String && title.isNotEmpty) {
-        return title;
+        case 404:
+          return 'not_found_error'.tr;
+
+        case 409:
+          return 'bad_request_error'.tr;
+
+        case 500:
+        case 502:
+        case 503:
+        case 504:
+          return 'server_error'.tr;
+
+        default:
+          return 'request_error'.tr;
       }
     }
 
-    // معالجة أخطاء الاتصال باستخدام مفاتيح الترجمة.
+    // معالجة أخطاء الاتصال.
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
@@ -37,24 +48,6 @@ class ApiErrorHandler {
       case DioExceptionType.connectionError:
         return 'connection_error'.tr;
 
-      case DioExceptionType.badResponse:
-        final statusCode = error.response?.statusCode;
-
-        switch (statusCode) {
-          case 400:
-            return 'bad_request_error'.tr;
-          case 401:
-            return 'unauthorized_error'.tr;
-          case 403:
-            return 'forbidden_error'.tr;
-          case 404:
-            return 'not_found_error'.tr;
-          case 500:
-            return 'server_error'.tr;
-          default:
-            return 'request_error'.tr;
-        }
-
       case DioExceptionType.cancel:
         return 'request_cancelled_error'.tr;
 
@@ -63,6 +56,9 @@ class ApiErrorHandler {
 
       case DioExceptionType.unknown:
         return 'unexpected_error'.tr;
+
+      case DioExceptionType.badResponse:
+        return 'request_error'.tr;
     }
   }
 }

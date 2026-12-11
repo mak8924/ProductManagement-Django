@@ -27,8 +27,8 @@ class AppDialog extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final confirmColor = isDestructive ? colors.error : colors.primary;
-    final confirmForeground = isDestructive ? colors.onError : colors.onPrimary;
+    final confirmColor = colors.primary;
+    final confirmForeground = colors.onPrimary;
 
     return AlertDialog(
       backgroundColor: colors.surface,

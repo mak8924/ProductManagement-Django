@@ -63,7 +63,7 @@ class ProductController extends GetxController {
       );
 
       await fetchProducts();
-      return errorMessage.isEmpty;
+      return true;
     } catch (error) {
       _handleError(error);
       return false;
@@ -91,7 +91,7 @@ class ProductController extends GetxController {
       );
 
       await fetchProducts();
-      return errorMessage.isEmpty;
+      return true;
     } catch (error) {
       _handleError(error);
       return false;
@@ -104,7 +104,7 @@ class ProductController extends GetxController {
 
       await _repository.deleteProduct(id);
       await fetchProducts();
-      return errorMessage.isEmpty;
+      return true;
     } catch (error) {
       _handleError(error);
       return false;

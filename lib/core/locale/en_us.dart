@@ -117,6 +117,23 @@ const Map<String, String> enUS = {
   'enter_price': 'Enter price',
   'enter_stock_quantity': 'Enter stock quantity',
   'no_products': 'No products found',
+  'all_categories': 'All Categories',
+  'required_product_name': 'Product name is required.',
+  'invalid_price': 'Please enter a valid price greater than zero.',
+  'invalid_stock_quantity': 'Please enter a valid non-negative quantity.',
+  'required_category': 'Please select a category.',
+  'product_added': 'Product added successfully.',
+  'product_updated': 'Product updated successfully.',
+  'product_deleted': 'Product deleted successfully.',
+  'product_save_error': 'Unable to save product.',
+  'product_delete_error': 'Unable to delete product.',
+  'product_operation_error':
+      'An error occurred while performing the operation.',
+  'delete_product_confirmation':
+      'Are you sure you want to delete this product?',
+  'product_details': 'Product Details',
+  'product_not_found': 'Product not found.',
+  'no_description': 'No description available.',
 
   // Logout Dialog
   'logout_confirmation': 'Are you sure you want to logout?',
