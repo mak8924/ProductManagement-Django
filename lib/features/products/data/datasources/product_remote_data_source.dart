@@ -31,7 +31,7 @@ class ProductRemoteDataSource {
   }
 
   Future<void> createProduct(ProductRequestModel request) async {
-    await _dio.post('/Products', data: request.toJson());
+    await _dio.post('/Products/', data: request.toJson());
   }
 
   Future<void> updateProduct(int id, ProductRequestModel request) async {

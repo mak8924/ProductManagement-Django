@@ -29,7 +29,7 @@ class CategoryRemoteDataSource {
   }
 
   Future<void> createCategory(String name) async {
-    await _dio.post('/Categories', data: {'name': name});
+    await _dio.post('/Categories/', data: {'name': name});
   }
 
   Future<void> updateCategory(int id, String name) async {

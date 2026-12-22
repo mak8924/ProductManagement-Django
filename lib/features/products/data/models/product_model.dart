@@ -22,7 +22,10 @@ class ProductModel extends Product {
       id: json['id'] as int,
       name: json['name'] as String? ?? '',
       description: json['description'] as String? ?? '',
-      price: (json['price'] as num).toDouble(),
+
+      // دعم السعر سواء وصل من API كنص أو كرقم.
+      price: double.parse(json['price'].toString()),
+
       stockQuantity: json['stockQuantity'] as int,
       categoryId: json['categoryId'] as int,
       categoryName:
