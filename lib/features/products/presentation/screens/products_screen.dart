@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/widgets/buttons/settings_button.dart';
-import '../../../../core/widgets/dialogs/app_confirm_dialog.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../categories/presentation/controllers/category_controller.dart';
 import '../controllers/product_controller.dart';
@@ -28,7 +27,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
     controller = Get.find<ProductController>();
     categoryController = Get.find<CategoryController>();
 
-    // Read the category ID passed from CategoriesScreen.
+    // قراءة رقم التصنيف المرسل من صفحة التصنيفات.
     final arguments = Get.arguments;
 
     if (arguments is int) {
@@ -36,45 +35,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
     }
   }
 
-  void _showProductDialog(BuildContext context, {int? productId}) {
-    final product = productId == null
-        ? null
-        : controller.products.firstWhere((item) => item.id == productId);
-
+  // فتح نافذة إضافة منتج جديد.
+  void _showProductDialog(BuildContext context) {
     showDialog<void>(
       context: context,
       builder: (_) => ProductFormDialog(
         controller: controller,
         categoryController: categoryController,
-        product: product,
       ),
-    );
-  }
-
-  Future<void> _confirmDelete(BuildContext context, int id, String name) async {
-    await AppConfirmDialog.show(
-      context: context,
-      title: 'delete_product'.tr,
-      message: '${'delete_product_confirmation'.tr}\n\n$name',
-      cancelText: 'cancel'.tr,
-      confirmText: 'delete'.tr,
-      onConfirm: () async {
-        final success = await controller.removeProduct(id);
-
-        if (success) {
-          Get.snackbar('success'.tr, 'product_deleted'.tr);
-          return true;
-        }
-
-        Get.snackbar(
-          'error'.tr,
-          controller.errorMessage.value.isEmpty
-              ? 'product_delete_error'.tr
-              : controller.errorMessage.value,
-        );
-
-        return false;
-      },
     );
   }
 
@@ -91,16 +59,22 @@ class _ProductsScreenState extends State<ProductsScreen> {
           },
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        actions: const [SettingsButton(), SizedBox(width: 8)],
+        actions: const [
+          SettingsButton(),
+          SizedBox(width: 8),
+        ],
       ),
+
+      // زر إضافة منتج جديد.
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showProductDialog(context),
         child: const Icon(Icons.add),
       ),
+
       body: Obx(() {
         final categories = categoryController.categories;
 
-        // Check that the selected category still exists.
+        // التأكد من أن التصنيف المحدد ما زال موجوداً.
         final selectedCategoryExists = categories.any(
           (category) => category.id == _selectedCategoryId,
         );
@@ -109,17 +83,24 @@ class _ProductsScreenState extends State<ProductsScreen> {
             ? _selectedCategoryId
             : null;
 
+        // تطبيق فلترة المنتجات حسب التصنيف.
         final filteredProducts = activeCategoryId == null
             ? controller.products.toList()
             : controller.products
-                  .where((product) => product.categoryId == activeCategoryId)
-                  .toList();
+                .where(
+                  (product) => product.categoryId == activeCategoryId,
+                )
+                .toList();
 
-        if (controller.isLoading.value && controller.products.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
+        if (controller.isLoading.value &&
+            controller.products.isEmpty) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
         }
 
-        if (controller.errorMessage.isNotEmpty && controller.products.isEmpty) {
+        if (controller.errorMessage.isNotEmpty &&
+            controller.products.isEmpty) {
           return RefreshIndicator(
             onRefresh: controller.fetchProducts,
             child: ListView(
@@ -145,7 +126,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
         return Column(
           children: [
-            // Category filter.
+            // فلتر التصنيفات - دون تغيير وظيفته.
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
               child: DropdownButtonFormField<int?>(
@@ -176,7 +157,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               ),
             ),
 
-            // Products list.
+            // قائمة المنتجات.
             Expanded(
               child: RefreshIndicator(
                 onRefresh: controller.fetchProducts,
@@ -185,7 +166,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         physics: const AlwaysScrollableScrollPhysics(),
                         children: [
                           const SizedBox(height: 180),
-                          Center(child: Text('no_products'.tr)),
+                          Center(
+                            child: Text('no_products'.tr),
+                          ),
                         ],
                       )
                     : ListView.builder(
@@ -200,7 +183,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                               vertical: 6,
                             ),
                             child: ListTile(
-                              contentPadding: const EdgeInsets.symmetric(
+                              contentPadding:
+                                  const EdgeInsets.symmetric(
                                 horizontal: 16,
                                 vertical: 8,
                               ),
@@ -216,11 +200,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
                               subtitle: Padding(
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       '${'price'.tr}: '
-                                      '${product.price.toStringAsFixed(2)}',
+                                      '\$${product.price.toStringAsFixed(2)}',
                                     ),
                                     Text(
                                       '${'stock_quantity'.tr}: '
@@ -234,40 +219,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                 ),
                               ),
 
-                              // Open product details.
+                              // الضغط على الكارد يفتح التفاصيل.
                               onTap: () {
                                 Get.toNamed(
                                   AppRoutes.productDetails,
                                   arguments: product.id,
                                 );
                               },
-
-                              trailing: PopupMenuButton<String>(
-                                onSelected: (value) {
-                                  if (value == 'edit') {
-                                    _showProductDialog(
-                                      context,
-                                      productId: product.id,
-                                    );
-                                  } else if (value == 'delete') {
-                                    _confirmDelete(
-                                      context,
-                                      product.id,
-                                      product.name,
-                                    );
-                                  }
-                                },
-                                itemBuilder: (context) => [
-                                  PopupMenuItem(
-                                    value: 'edit',
-                                    child: Text('edit'.tr),
-                                  ),
-                                  PopupMenuItem(
-                                    value: 'delete',
-                                    child: Text('delete'.tr),
-                                  ),
-                                ],
-                              ),
                             ),
                           );
                         },

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/widgets/buttons/settings_button.dart';
+import '../../../../core/widgets/dialogs/app_confirm_dialog.dart';
 import '../../domain/entities/product.dart';
 import '../controllers/product_controller.dart';
 import '../widgets/product_form_dialog.dart';
@@ -32,6 +33,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     _loadProduct();
   }
 
+  // تحميل تفاصيل المنتج.
   Future<void> _loadProduct() async {
     setState(() {
       _isLoading = true;
@@ -52,8 +54,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     });
   }
 
+  // فتح نافذة تعديل المنتج.
   void _editProduct() {
     final product = _product;
+
     if (product == null) return;
 
     showDialog<void>(
@@ -64,10 +68,54 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         product: product,
       ),
     ).then((_) {
-      _loadProduct();
+      if (mounted) {
+        _loadProduct();
+      }
     });
   }
 
+  // تأكيد حذف المنتج.
+  Future<void> _confirmDelete() async {
+    final product = _product;
+
+    if (product == null) return;
+
+    bool deleted = false;
+
+    await AppConfirmDialog.show(
+      context: context,
+      title: 'delete_product'.tr,
+      message: '${'delete_product_confirmation'.tr}\n\n${product.name}',
+      cancelText: 'cancel'.tr,
+      confirmText: 'delete'.tr,
+      onConfirm: () async {
+        final success = await _controller.removeProduct(product.id);
+
+        if (success) {
+          deleted = true;
+          return true;
+        }
+
+        Get.snackbar(
+          'error'.tr,
+          _controller.errorMessage.value.isEmpty
+              ? 'product_delete_error'.tr
+              : _controller.errorMessage.value,
+        );
+
+        return false;
+      },
+    );
+
+    // العودة إلى صفحة المنتجات بعد نجاح الحذف.
+    if (deleted && mounted) {
+      Get.back();
+
+      Get.snackbar('success'.tr, 'product_deleted'.tr);
+    }
+  }
+
+  // بناء بطاقة تفاصيل واحدة.
   Widget _buildDetailCard({
     required IconData icon,
     required String label,
@@ -131,6 +179,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
+
+                  // اسم المنتج.
                   Center(
                     child: Text(
                       _product!.name,
@@ -140,6 +190,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
+
+                  // وصف المنتج.
                   _buildDetailCard(
                     icon: Icons.description_outlined,
                     label: 'description'.tr,
@@ -147,29 +199,67 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         ? 'no_description'.tr
                         : _product!.description,
                   ),
+
+                  // السعر بالدولار الأمريكي.
                   _buildDetailCard(
-                    icon: Icons.attach_money,
+                    icon: Icons.payments_rounded,
                     label: 'price'.tr,
-                    value: _product!.price.toStringAsFixed(2),
+                    value: '\$${_product!.price.toStringAsFixed(2)}',
                   ),
+
+                  // الكمية المتوفرة.
                   _buildDetailCard(
                     icon: Icons.inventory_outlined,
                     label: 'stock_quantity'.tr,
                     value: _product!.stockQuantity.toString(),
                   ),
+
+                  // التصنيف.
                   _buildDetailCard(
                     icon: Icons.category_outlined,
                     label: 'category'.tr,
                     value: _product!.categoryName,
                   ),
+
                   const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: _editProduct,
-                      icon: const Icon(Icons.edit_outlined),
-                      label: Text('edit_product'.tr),
-                    ),
+
+                  // أزرار تعديل وحذف المنتج.
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: _editProduct,
+                          icon: const Icon(Icons.edit_outlined),
+                          label: Text('edit_product'.tr),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SizedBox(
+                          height: 52,
+                          child: OutlinedButton.icon(
+                            onPressed: _confirmDelete,
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            label: Text('delete'.tr),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Theme.of(
+                                context,
+                              ).colorScheme.onSurface,
+                              side: BorderSide(
+                                color: Theme.of(context).colorScheme.outline,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

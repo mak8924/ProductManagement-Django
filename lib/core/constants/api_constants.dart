@@ -1,7 +1,8 @@
 /// إعدادات الاتصال بالـ API.
 class ApiConstants {
-  // رابط Django المحلي أثناء التطوير والاختبار.
-  static const String baseUrl = 'http://127.0.0.1:8000/api';
+  // رابط Django المستضاف على Vercel.
+  static const String baseUrl =
+      'https://product-management-pqm26300g-mak-8924.vercel.app/api';
 
   // مهلة الاتصال والاستجابة.
   static const Duration connectionTimeout = Duration(seconds: 30);
